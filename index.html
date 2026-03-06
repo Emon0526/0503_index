@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抽奖系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 背景容器 -->
+    <div class="background-container"></div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <div class="lottery-wrapper">
+            <!-- 标题 -->
+            <h1 class="title">抽奖系统</h1>
+
+            <!-- 抽奖显示区域 -->
+            <div class="lottery-display">
+                <div class="number-container" id="numberContainer">
+                    <!-- 11个数字滚动列会由JS生成 -->
+                </div>
+                <div class="highlight-line"></div>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats">
+                <p>按空格键 <span class="highlight">开始/停止</span> 抽奖</p>
+            </div>
+
+            <!-- 配置区域 -->
+            <div class="config-panel">
+                <div class="config-group">
+                    <label for="poolSize">编号范围:</label>
+                    <input type="text" id="poolSize" value="20260503001-20260503200" readonly>
+                </div>
+            </div>
+
+            <!-- 中奖记录 -->
+            <div class="winners-record">
+                <h3>中奖记录</h3>
+                <div class="record-list" id="recordList">
+                    <p class="no-record">暂无中奖记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>🎉 恭喜中奖 🎉</h2>
+            <div class="winner-number" id="winnerNumber"></div>
+            <button class="confirm-btn" onclick="confirmWinner()">确认</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
