@@ -4,26 +4,25 @@
     box-sizing: border-box;
 }
 
-html, body {
-    width: 100%;
+html {
     height: 100%;
+}
+
+body {
+    min-height: 100%;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-image: url('bg.png');
+    background-size: cover;
+    background-position: top center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
 }
 
 /* 背景容器 */
 .background-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image: url('bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    z-index: -1;
+    display: none;
 }
 
 /* 主容器 */
@@ -33,13 +32,13 @@ html, body {
     align-items: center;
     min-height: 100vh;
     padding: 20px;
+    padding-top: 40px;
+    padding-bottom: 40px;
 }
 
 .lottery-wrapper {
-    background: rgba(255, 255, 255, 0.95);
     border-radius: 20px;
     padding: 40px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     max-width: 600px;
     width: 100%;
     animation: slideIn 0.5s ease-out;
@@ -468,32 +467,79 @@ html, body {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+    .container {
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
     .lottery-wrapper {
-        padding: 30px 20px;
+        padding: 25px 20px;
     }
 
     .title {
         font-size: 1.8em;
-        margin-bottom: 30px;
-    }
-
-    .lottery-display {
-        height: 200px;
         margin-bottom: 25px;
     }
 
-    .number {
+    .lottery-display {
+        height: 180px;
+        margin-bottom: 20px;
+    }
+
+    .digit-column {
+        width: 38px;
+        height: 160px;
+    }
+
+    .digit {
+        height: 160px;
         font-size: 2.5em;
-        letter-spacing: 1px;
+    }
+
+    .highlight-line {
+        height: 50px;
+    }
+
+    .stats {
+        font-size: 1em;
+        margin-bottom: 20px;
+        padding: 10px;
+    }
+
+    .winners-record {
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .winners-record h3 {
+        font-size: 1.1em;
+        margin-bottom: 12px;
+    }
+
+    .record-list {
+        max-height: 150px;
     }
 
     .modal-content {
-        margin: 30% auto;
-        width: 95%;
+        margin: 15% auto;
+        width: 90%;
+        padding: 25px;
+    }
+
+    .winner-number {
+        font-size: 1.6em;
+        padding: 20px;
+        letter-spacing: 6px;
     }
 }
 
 @media (max-width: 480px) {
+    .container {
+        padding: 15px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
     .lottery-wrapper {
         padding: 20px 15px;
         border-radius: 15px;
@@ -505,17 +551,93 @@ html, body {
     }
 
     .lottery-display {
-        height: 150px;
-        margin-bottom: 20px;
+        height: 140px;
+        margin-bottom: 15px;
+        border-radius: 12px;
     }
 
-    .number {
-        font-size: 2em;
-        letter-spacing: 0px;
+    .number-container {
+        gap: 3px;
+    }
+
+    .digit-column {
+        width: 28px;
+        height: 120px;
+        border-radius: 6px;
+    }
+
+    .digit-column::before,
+    .digit-column::after {
+        height: 45px;
+    }
+
+    .digit {
+        height: 120px;
+        font-size: 1.8em;
+    }
+
+    .highlight-line {
+        height: 40px;
+        border-radius: 8px;
     }
 
     .stats {
-        font-size: 0.95em;
+        font-size: 0.9em;
+        margin-bottom: 15px;
+        padding: 8px;
+    }
+
+    .winners-record {
+        padding: 12px;
+        margin-top: 12px;
+        border-radius: 8px;
+    }
+
+    .winners-record h3 {
+        font-size: 1em;
+        margin-bottom: 10px;
+    }
+
+    .record-list {
+        max-height: 120px;
+        font-size: 0.9em;
+    }
+
+    .record-item {
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        font-size: 0.9em;
+    }
+
+    .record-item .number {
+        letter-spacing: 1px;
+    }
+
+    .record-item .time {
+        font-size: 0.75em;
+    }
+
+    .modal-content {
+        margin: 10% auto;
+        width: 95%;
+        padding: 20px;
+    }
+
+    .modal-content h2 {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+    }
+
+    .winner-number {
+        font-size: 1.3em;
+        padding: 18px;
+        letter-spacing: 4px;
+        margin-bottom: 20px;
+    }
+
+    .confirm-btn {
+        padding: 10px;
+        font-size: 1em;
     }
 
     .config-group {
@@ -524,5 +646,50 @@ html, body {
 
     .config-group input {
         min-width: 150px;
+    }
+}
+
+@media (max-height: 700px) {
+    .container {
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .lottery-wrapper {
+        padding: 20px;
+    }
+
+    .title {
+        font-size: 1.6em;
+        margin-bottom: 20px;
+    }
+
+    .lottery-display {
+        height: 150px;
+        margin-bottom: 15px;
+    }
+
+    .digit-column {
+        width: 32px;
+        height: 130px;
+    }
+
+    .digit {
+        height: 130px;
+        font-size: 2em;
+    }
+
+    .stats {
+        margin-bottom: 15px;
+        padding: 8px;
+    }
+
+    .winners-record {
+        margin-top: 15px;
+        padding: 15px;
+    }
+
+    .record-list {
+        max-height: 100px;
     }
 }
