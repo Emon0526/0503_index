@@ -4,20 +4,40 @@
     box-sizing: border-box;
 }
 
+:root {
+    --bg-0: #f8f2ea;
+    --bg-1: #f1e3d7;
+    --panel: rgba(255, 251, 247, 0.78);
+    --panel-strong: rgba(255, 252, 249, 0.9);
+    --panel-dark: rgba(255, 250, 245, 0.72);
+    --text: #44362f;
+    --text-muted: rgba(68, 54, 47, 0.72);
+    --ink: #2f2621;
+    --ink-soft: #6d5d56;
+    --accent: #c78b6d;
+    --accent-2: #d8b07b;
+    --accent-3: #b87b87;
+    --border: rgba(183, 132, 103, 0.16);
+    --shadow: 0 24px 70px rgba(84, 52, 35, 0.16);
+    --shadow-soft: 0 12px 30px rgba(84, 52, 35, 0.08);
+}
+
 html {
     height: 100%;
 }
 
 body {
     min-height: 100%;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "SF Pro Text","SF Pro Icons","Helvetica Neue","Helvetica","Arial",sans-serif;
     overflow-x: hidden;
     overflow-y: auto;
-    background-image: url('bg.png');
+    color: var(--text);
+    background: url('bg.png');
     background-size: cover;
-    background-position: top center;
+    background-position: center top;
     background-repeat: no-repeat;
     background-attachment: fixed;
+    position: relative;
 }
 
 /* 背景容器 */
@@ -34,13 +54,19 @@ body {
     padding: 20px;
     padding-top: 40px;
     padding-bottom: 40px;
+    position: relative;
+    z-index: 1;
 }
 
 .lottery-wrapper {
-    border-radius: 20px;
+    border-radius: 28px;
     padding: 40px;
-    max-width: 600px;
+    max-width: 640px;
     width: 100%;
+    background: linear-gradient(180deg, rgba(255, 252, 248, 0.76), rgba(255, 248, 243, 0.88));
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px) saturate(1.08);
     animation: slideIn 0.5s ease-out;
 }
 
@@ -58,13 +84,23 @@ body {
 /* 标题 */
 .title {
     text-align: center;
-    color: #333;
+    color: var(--text);
     font-size: 2.5em;
     margin-bottom: 40px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: 0 10px 30px rgba(160, 116, 98, 0.18);
+    position: relative;
+}
+
+.title::after {
+    content: '';
+    display: block;
+    width: 76px;
+    height: 3px;
+    margin: 14px auto 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
 }
 
 /* 抽奖显示区域 */
@@ -73,10 +109,13 @@ body {
     justify-content: center;
     align-items: center;
     height: 250px;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    border-radius: 15px;
+    background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.5), transparent 58%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(251, 243, 236, 0.58));
+    border-radius: 18px;
     margin-bottom: 30px;
-    border: 3px solid #667eea;
+    border: 1px solid rgba(199, 139, 109, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-soft);
     position: relative;
     overflow: hidden;
 }
@@ -92,11 +131,20 @@ body {
         45deg,
         transparent,
         transparent 10px,
-        rgba(102, 126, 234, 0.1) 10px,
-        rgba(102, 126, 234, 0.1) 20px
+        rgba(199, 139, 109, 0.06) 10px,
+        rgba(216, 176, 123, 0.06) 20px
     );
-    animation: shimmer 2s infinite;
+    animation: shimmer 8s linear infinite;
     z-index: 0;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translate3d(-12%, -12%, 0) rotate(0deg);
+    }
+    100% {
+        transform: translate3d(12%, 12%, 0) rotate(0deg);
+    }
 }
 
 /* 高亮线 */
@@ -107,12 +155,12 @@ body {
     transform: translate(-50%, -50%);
     width: 95%;
     height: 60px;
-    border: 2px solid rgba(102, 126, 234, 0.3);
+    border: 1px solid rgba(199, 139, 109, 0.3);
     border-radius: 10px;
     background: linear-gradient(180deg, 
-        rgba(102, 126, 234, 0.05) 0%, 
-        rgba(102, 126, 234, 0.1) 50%, 
-        rgba(102, 126, 234, 0.05) 100%);
+        rgba(199, 139, 109, 0.06) 0%, 
+        rgba(216, 176, 123, 0.08) 50%, 
+        rgba(199, 139, 109, 0.06) 100%);
     pointer-events: none;
     z-index: 10;
 }
@@ -132,14 +180,11 @@ body {
     height: 200px;
     overflow: hidden;
     position: relative;
-    background: linear-gradient(180deg, 
-        rgba(255, 255, 255, 0.9) 0%, 
-        rgba(255, 255, 255, 1) 30%, 
-        rgba(255, 255, 255, 1) 70%, 
-        rgba(255, 255, 255, 0.9) 100%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(250, 244, 239, 0.98));
     border-radius: 8px;
-    box-shadow: inset 0 5px 15px rgba(0, 0, 0, 0.1),
-                inset 0 -5px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 5px 15px rgba(121, 93, 74, 0.08),
+                inset 0 -5px 15px rgba(121, 93, 74, 0.08),
+                0 8px 20px rgba(90, 63, 49, 0.06);
 }
 
 .digit-column::before,
@@ -156,15 +201,15 @@ body {
 .digit-column::before {
     top: 0;
     background: linear-gradient(to bottom, 
-        rgba(245, 247, 250, 1) 0%, 
-        rgba(245, 247, 250, 0) 100%);
+        rgba(251, 245, 240, 1) 0%, 
+        rgba(251, 245, 240, 0) 100%);
 }
 
 .digit-column::after {
     bottom: 0;
     background: linear-gradient(to top, 
-        rgba(245, 247, 250, 1) 0%, 
-        rgba(245, 247, 250, 0) 100%);
+        rgba(251, 245, 240, 1) 0%, 
+        rgba(251, 245, 240, 0) 100%);
 }
 
 /* 数字滚轮 */
@@ -186,9 +231,9 @@ body {
     align-items: center;
     font-size: 3em;
     font-weight: bold;
-    color: #667eea;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-    font-family: 'Courier New', monospace;
+    color: #3f3029;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    font-family: "Courier New", Courier, monospace;
 }
 
 /* 滚动动画 */
@@ -227,24 +272,26 @@ body {
 /* 统计信息 */
 .stats {
     text-align: center;
-    color: #666;
+    color: var(--ink-soft);
     font-size: 1.1em;
     margin-bottom: 30px;
     padding: 15px;
 }
 
 .highlight {
-    color: #764ba2;
+    color: var(--accent);
     font-weight: bold;
 }
 
 /* 配置面板 */
 .config-panel {
-    background: #f8f9fa;
-    border-radius: 10px;
+    background: rgba(255, 251, 247, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 14px;
     padding: 20px;
     margin-top: 20px;
     display: none;
+    box-shadow: var(--shadow-soft);
 }
 
 .config-group {
@@ -259,7 +306,7 @@ body {
 }
 
 .config-group label {
-    color: #333;
+    color: var(--ink);
     font-weight: 500;
     white-space: nowrap;
     min-width: 100px;
@@ -268,51 +315,57 @@ body {
 .config-group input {
     flex: 1;
     padding: 8px 12px;
-    border: 1px solid #ddd;
+    border: 1px solid rgba(183, 132, 103, 0.18);
     border-radius: 5px;
     font-size: 0.95em;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--ink);
 }
 
 .config-group input[readonly] {
-    background-color: #f0f0f0;
-    color: #666;
+    background-color: rgba(255, 255, 255, 0.68);
+    color: var(--text-muted);
     cursor: not-allowed;
 }
 
 .config-group input:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    border-color: rgba(199, 139, 109, 0.56);
+    box-shadow: 0 0 0 3px rgba(199, 139, 109, 0.14);
 }
 
 .config-group button {
     padding: 8px 20px;
-    background: #667eea;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: white;
     border: none;
     border-radius: 5px;
     cursor: pointer;
     font-weight: 500;
-    transition: background 0.3s;
+    transition: transform 0.2s ease, filter 0.2s ease;
 }
 
 .config-group button:hover {
-    background: #764ba2;
+    transform: translateY(-1px);
+    filter: brightness(1.03);
 }
 
 /* 中奖记录 */
 .winners-record {
-    background: #f8f9fa;
-    border-radius: 10px;
+    background: rgba(255, 251, 247, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 14px;
     padding: 20px;
     margin-top: 20px;
+    box-shadow: var(--shadow-soft);
 }
 
 .winners-record h3 {
-    color: #333;
+    color: var(--ink);
     font-size: 1.2em;
     margin-bottom: 15px;
     text-align: center;
+    letter-spacing: 0.05em;
 }
 
 .record-list {
@@ -322,36 +375,73 @@ body {
 
 .no-record {
     text-align: center;
-    color: #999;
+    color: var(--ink-soft);
     font-size: 0.95em;
 }
 
 .record-item {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: linear-gradient(180deg, rgba(255, 252, 249, 0.95), rgba(248, 241, 236, 0.98));
+    color: var(--ink);
     padding: 10px 15px;
-    border-radius: 8px;
+    border-radius: 12px;
     margin-bottom: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
     font-size: 1em;
     animation: slideIn 0.3s ease-out;
+    border: 1px solid rgba(183, 132, 103, 0.12);
 }
 
 .record-item:last-child {
     margin-bottom: 0;
 }
 
+.record-main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
 .record-item .number {
-    font-family: 'Courier New', monospace;
+    font-family: "Courier New", Courier, monospace;
     font-weight: bold;
     letter-spacing: 2px;
+    color: var(--ink);
 }
 
 .record-item .time {
     font-size: 0.85em;
-    opacity: 0.9;
+    opacity: 0.72;
+    color: var(--ink-soft);
+}
+
+.delete-record-btn {
+    flex: 0 0 auto;
+    border: none;
+    background: transparent;
+    color: rgba(111, 89, 78, 0.72);
+    font-size: 0.82em;
+    padding: 0;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s ease, opacity 0.2s ease;
+    opacity: 0.8;
+}
+
+.delete-record-btn:hover {
+    color: #fff;
+    opacity: 1;
+}
+
+.delete-record-btn:focus {
+    outline: none;
+    color: #fff;
+    opacity: 1;
 }
 
 /* 弹窗样式 */
@@ -363,7 +453,8 @@ body {
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
+    background: rgba(88, 61, 49, 0.18);
+    backdrop-filter: blur(8px);
     animation: fadeIn 0.3s ease-out;
 }
 
@@ -377,88 +468,102 @@ body {
 }
 
 .modal-content {
-    background-color: white;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.92), transparent 42%),
+        linear-gradient(180deg, rgba(255, 254, 252, 0.99), rgba(252, 244, 238, 0.99));
+    color: var(--ink);
     margin: 10% auto;
-    padding: 30px;
-    border-radius: 15px;
+    padding: 38px 34px 32px;
+    border-radius: 26px;
     width: 90%;
-    max-width: 400px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    animation: slideDown 0.3s ease-out;
+    max-width: 520px;
+    box-shadow:
+        0 24px 80px rgba(101, 63, 46, 0.22),
+        0 8px 24px rgba(101, 63, 46, 0.08);
+    border: 1px solid rgba(199, 139, 109, 0.24);
+    animation: modalRise 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes slideDown {
+.modal-content::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(216, 176, 123, 0.22);
+    pointer-events: none;
+}
+
+.modal-content::after {
+    content: '';
+    position: absolute;
+    inset: -35%;
+    background:
+        radial-gradient(circle, rgba(216, 176, 123, 0.14), transparent 34%),
+        radial-gradient(circle, rgba(199, 139, 109, 0.1), transparent 28%);
+    pointer-events: none;
+}
+
+.modal-content > * {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes modalRise {
     from {
-        transform: translateY(-50px);
+        transform: translateY(-24px) scale(0.96);
         opacity: 0;
     }
     to {
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
         opacity: 1;
     }
-}
-
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: color 0.3s;
-}
-
-.close:hover {
-    color: #000;
 }
 
 .modal-content h2 {
     text-align: center;
-    color: #333;
-    margin-bottom: 25px;
-    font-size: 1.8em;
+    color: var(--ink);
+    margin: 8px 0 26px;
+    font-size: 2.15em;
+    letter-spacing: 0.08em;
 }
 
 .winner-number {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.22), transparent 40%),
+        linear-gradient(135deg, rgba(199, 139, 109, 0.98), rgba(216, 176, 123, 0.98));
     color: white;
-    padding: 25px;
-    border-radius: 12px;
+    padding: 32px 28px;
+    border-radius: 18px;
     text-align: center;
-    font-size: 2em;
+    font-size: 2.35em;
     font-weight: bold;
-    letter-spacing: 8px;
-    margin-bottom: 25px;
-    font-family: 'Courier New', monospace;
-    animation: popIn 0.5s ease-out;
-    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
-}
-
-@keyframes popIn {
-    0% {
-        transform: scale(0.8);
-        opacity: 0;
-    }
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
+    letter-spacing: 10px;
+    margin-bottom: 28px;
+    font-family: "Courier New", Courier, monospace;
+    box-shadow:
+        0 16px 36px rgba(199, 139, 109, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .confirm-btn {
     width: 100%;
-    padding: 12px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: white;
     border: none;
-    border-radius: 8px;
-    font-size: 1.1em;
+    border-radius: 12px;
+    font-size: 1.15em;
     font-weight: bold;
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 10px 24px rgba(199, 139, 109, 0.18);
 }
 
 .confirm-btn:hover {
-    transform: scale(1.02);
+    transform: translateY(-1px) scale(1.01);
+    filter: brightness(1.03);
 }
 
 .confirm-btn:active {
@@ -609,12 +714,22 @@ body {
         font-size: 0.9em;
     }
 
+    .record-main {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
     .record-item .number {
         letter-spacing: 1px;
     }
 
     .record-item .time {
         font-size: 0.75em;
+    }
+
+    .delete-record-btn {
+        font-size: 0.76em;
     }
 
     .modal-content {

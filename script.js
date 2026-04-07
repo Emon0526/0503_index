@@ -13,6 +13,7 @@ class LotterySystem {
         this.digitColumns = [];
         this.stopSequence = [];
         this.stoppedCount = 0;
+        this.isResultModalOpen = false;
 
         this.numberContainer = document.getElementById('numberContainer');
         this.poolSizeInput = document.getElementById('poolSize');
@@ -32,6 +33,7 @@ class LotterySystem {
         // 绑定事件
         document.addEventListener('keydown', (e) => this.handleKeyPress(e));
         this.poolSizeInput.addEventListener('change', () => this.updatePoolSize());
+        this.recordList.addEventListener('click', (e) => this.handleRecordClick(e));
     }
 
     createDigitColumns() {
@@ -70,11 +72,19 @@ class LotterySystem {
     handleKeyPress(e) {
         if (e.code === 'Space') {
             e.preventDefault();
+            if (this.isResultModalOpen) {
+                closeModal();
+                return;
+            }
             this.toggleLottery();
         }
     }
 
     toggleLottery() {
+        if (this.isResultModalOpen) {
+            return;
+        }
+
         if (this.isRunning) {
             this.stop();
         } else {
@@ -206,6 +216,7 @@ class LotterySystem {
 
         // 显示弹窗
         document.getElementById('resultModal').style.display = 'block';
+        this.isResultModalOpen = true;
     }
 
     saveWinner(winnerNumber) {
@@ -246,11 +257,28 @@ class LotterySystem {
             const div = document.createElement('div');
             div.className = 'record-item';
             div.innerHTML = `
-                <span class="number">${record.number}</span>
-                <span class="time">${record.time}</span>
+                <button class="delete-record-btn" type="button" data-number="${record.number}" aria-label="删除中奖记录 ${record.number}">删除</button>
+                <div class="record-main">
+                    <span class="number">${record.number}</span>
+                    <span class="time">${record.time}</span>
+                </div>
             `;
             this.recordList.appendChild(div);
         });
+    }
+
+    handleRecordClick(e) {
+        const deleteBtn = e.target.closest('.delete-record-btn');
+        if (!deleteBtn) return;
+
+        const number = deleteBtn.dataset.number;
+        if (!number) return;
+
+        const winners = JSON.parse(localStorage.getItem('lotteryWinners') || '[]');
+        const nextWinners = winners.filter(record => record.number !== number);
+
+        localStorage.setItem('lotteryWinners', JSON.stringify(nextWinners));
+        this.loadWinners();
     }
 }
 
@@ -260,20 +288,13 @@ function confirmWinner() {
         // 保存中奖记录
         lottery.saveWinner(String(lottery.currentWinner).padStart(11, '0'));
     }
-    document.getElementById('resultModal').style.display = 'none';
+    closeModal();
 }
 
 // 关闭弹窗
 function closeModal() {
     document.getElementById('resultModal').style.display = 'none';
-}
-
-// 点击弹窗外部关闭
-window.onclick = function(event) {
-    const modal = document.getElementById('resultModal');
-    if (event.target === modal) {
-        modal.style.display = 'none';
-    }
+    lottery.isResultModalOpen = false;
 }
 
 // 初始化系统
