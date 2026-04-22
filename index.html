@@ -26,14 +26,21 @@
 
             <!-- 统计信息 -->
             <div class="stats">
-                <p>按空格键 <span class="highlight">开始/停止</span> 抽奖</p>
+                <p>按空格键或点击按钮 <span class="highlight">开始/停止</span> 抽奖</p>
+                <p class="status-text" id="statusText" aria-live="polite">剩余抽奖号码 200 个</p>
             </div>
 
-            <!-- 配置区域 -->
+            <!-- 操作区域 -->
+            <div class="action-panel">
+                <button class="action-btn primary" id="toggleButton" type="button">开始抽奖</button>
+                <button class="action-btn secondary" id="resetButton" type="button">清空记录</button>
+            </div>
+
+            <!-- 信息区域 -->
             <div class="config-panel">
                 <div class="config-group">
-                    <label for="poolSize">编号范围:</label>
-                    <input type="text" id="poolSize" value="20260503001-20260503200" readonly>
+                    <span class="config-label">编号范围:</span>
+                    <span class="config-value" id="poolSize">20260503001 - 20260503200</span>
                 </div>
             </div>
 
@@ -48,10 +55,10 @@
     </div>
 
     <!-- 结果弹窗 -->
-    <div class="modal" id="resultModal">
-        <div class="modal-content">
-            <h2>🎉 恭喜中奖 🎉</h2>
-            <div class="winner-number" id="winnerNumber"></div>
+    <div class="modal" id="resultModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+            <h2 id="resultTitle">🎉 恭喜中奖 🎉</h2>
+            <div class="winner-number" id="winnerNumber" aria-live="assertive"></div>
             <button class="confirm-btn" onclick="confirmWinner()">确认</button>
         </div>
     </div>

@@ -1,4 +1,10 @@
-// 抽奖系统核心逻辑
+const STORAGE_KEY = 'lotteryWinners';
+const DIGIT_COUNT = 11;
+const DIGIT_HEIGHT_DESKTOP = 200;
+const DIGIT_HEIGHT_MOBILE = 140;
+const ROLLER_ITEM_COUNT = 15;
+const FINAL_DIGIT_INDEX = 7;
+
 class LotterySystem {
     constructor() {
         this.poolStart = 20260503001;
@@ -12,35 +18,39 @@ class LotterySystem {
         this.lastTime = 0;
         this.digitColumns = [];
         this.stopSequence = [];
-        this.stoppedCount = 0;
         this.isResultModalOpen = false;
+        this.modalTimer = null;
+        this.usedNumbers = new Set();
 
         this.numberContainer = document.getElementById('numberContainer');
-        this.poolSizeInput = document.getElementById('poolSize');
+        this.poolSizeDisplay = document.getElementById('poolSize');
         this.recordList = document.getElementById('recordList');
+        this.statusText = document.getElementById('statusText');
+        this.toggleButton = document.getElementById('toggleButton');
+        this.resetButton = document.getElementById('resetButton');
+        this.resultModal = document.getElementById('resultModal');
 
         this.init();
     }
 
     init() {
-        // 初始化数字滚轮
         this.createDigitColumns();
-        this.updateDisplay(String(this.currentNumber).padStart(11, '0'));
-        
-        // 加载历史中奖记录
+        this.updateDisplay(this.formatNumber(this.currentNumber));
         this.loadWinners();
+        this.updatePoolInfo();
+        this.updateActionState();
 
-        // 绑定事件
         document.addEventListener('keydown', (e) => this.handleKeyPress(e));
-        this.poolSizeInput.addEventListener('change', () => this.updatePoolSize());
         this.recordList.addEventListener('click', (e) => this.handleRecordClick(e));
+        this.toggleButton.addEventListener('click', () => this.toggleLottery());
+        this.resetButton.addEventListener('click', () => this.resetRecords());
     }
 
     createDigitColumns() {
         this.numberContainer.innerHTML = '';
         this.digitColumns = [];
 
-        for (let i = 0; i < 11; i++) {
+        for (let i = 0; i < DIGIT_COUNT; i += 1) {
             const column = document.createElement('div');
             column.className = 'digit-column';
             column.innerHTML = '<div class="digit-roller"></div>';
@@ -49,215 +59,272 @@ class LotterySystem {
         }
     }
 
+    formatNumber(value) {
+        return String(value).padStart(DIGIT_COUNT, '0');
+    }
+
+    getDigitHeight() {
+        return window.innerWidth <= 720 ? DIGIT_HEIGHT_MOBILE : DIGIT_HEIGHT_DESKTOP;
+    }
+
+    getFinalOffset() {
+        return FINAL_DIGIT_INDEX * this.getDigitHeight();
+    }
+
+    getRollerCycleHeight() {
+        return (ROLLER_ITEM_COUNT - 1) * this.getDigitHeight();
+    }
+
+    buildDigitsMarkup(targetDigit, position) {
+        let html = '';
+
+        for (let i = 0; i < ROLLER_ITEM_COUNT; i += 1) {
+            const digit = i >= 6 && i <= 8 ? targetDigit : this.getRandomDigitForPosition(position);
+            html += `<div class="digit">${digit}</div>`;
+        }
+
+        return html;
+    }
+
     updateDisplay(numberStr) {
-        // 更新每个数字列
         this.digitColumns.forEach((column, index) => {
-            const digit = numberStr[index];
             const roller = column.querySelector('.digit-roller');
-            
-            // 创建多个数字用于滚动效果
-            let html = '';
-            for (let i = 0; i < 15; i++) {
-                // 中间3行显示最终数字
-                const randomDigit = (i >= 6 && i <= 8) ? digit : this.getRandomDigitForPosition(index);
-                html += `<div class="digit">${randomDigit}</div>`;
-            }
-            roller.innerHTML = html;
-            
-            // 设置位置到中间数字
-            roller.style.transform = `translateY(-${7 * 200}px)`;
+            roller.innerHTML = this.buildDigitsMarkup(numberStr[index], index);
+            roller.style.transform = `translateY(-${this.getFinalOffset()}px)`;
         });
     }
 
     handleKeyPress(e) {
-        if (e.code === 'Space') {
-            e.preventDefault();
-            if (this.isResultModalOpen) {
-                closeModal();
-                return;
-            }
-            this.toggleLottery();
+        if (e.code !== 'Space') {
+            return;
         }
+
+        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName);
+        if (isTyping && document.activeElement !== this.toggleButton) {
+            return;
+        }
+
+        e.preventDefault();
+        if (this.isResultModalOpen) {
+            closeModal();
+            return;
+        }
+        this.toggleLottery();
     }
 
     toggleLottery() {
-        if (this.isResultModalOpen) {
+        if (this.isResultModalOpen || this.getRemainingCount() === 0) {
             return;
         }
 
         if (this.isRunning) {
             this.stop();
-        } else {
-            this.start();
+            return;
         }
+
+        this.start();
     }
 
     start() {
+        if (this.getRemainingCount() === 0) {
+            this.updateStatus('号码已全部抽完，请先清空记录后重新开始。');
+            this.updateActionState();
+            return;
+        }
+
         this.isRunning = true;
-        this.stoppedCount = 0;
-        
-        // 生成停止顺序（随机打乱）
-        this.stopSequence = [...Array(11).keys()].sort(() => Math.random() - 0.5);
-        
-        // 开始所有列的滚动
-        this.digitColumns.forEach(column => {
+        this.currentWinner = null;
+        this.lastTime = 0;
+        this.stopSequence = this.shuffle([...Array(DIGIT_COUNT).keys()]);
+
+        this.digitColumns.forEach((column) => {
             column.classList.add('rolling');
-            const roller = column.querySelector('.digit-roller');
-            roller.classList.remove('stopped');
+            column.querySelector('.digit-roller').classList.remove('stopped');
         });
 
+        this.updateStatus(`抽奖进行中，剩余 ${this.getRemainingCount()} 个号码待抽取`);
+        this.updateActionState();
         this.animate();
     }
 
     stop() {
         this.isRunning = false;
-        
-        // 生成最终中奖号码
+        this.cancelAnimationLoop();
         this.currentWinner = this.generateWinner();
-        const finalNumber = String(this.currentWinner).padStart(11, '0');
-        
-        // 依次停止每列
+
+        if (this.currentWinner === null) {
+            this.updateStatus('号码已全部抽完，请先清空记录后重新开始。');
+            this.updateActionState();
+            return;
+        }
+
+        const finalNumber = this.formatNumber(this.currentWinner);
         this.stopColumnsSequentially(finalNumber);
-        
-        // 延迟显示结果弹窗
-        setTimeout(() => {
+
+        window.clearTimeout(this.modalTimer);
+        this.modalTimer = window.setTimeout(() => {
             this.showWinner(finalNumber);
-        }, 11 * 200 + 500);
+        }, DIGIT_COUNT * 200 + 500);
+
+        this.updateActionState();
+    }
+
+    cancelAnimationLoop() {
+        if (this.animationId !== null) {
+            cancelAnimationFrame(this.animationId);
+            this.animationId = null;
+        }
     }
 
     generateWinner() {
-        const randomIndex = Math.floor(Math.random() * this.poolSize);
-        return this.poolStart + randomIndex;
+        const availableNumbers = [];
+
+        for (let number = this.poolStart; number <= this.poolEnd; number += 1) {
+            const formatted = this.formatNumber(number);
+            if (!this.usedNumbers.has(formatted)) {
+                availableNumbers.push(number);
+            }
+        }
+
+        if (availableNumbers.length === 0) {
+            return null;
+        }
+
+        const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+        return availableNumbers[randomIndex];
     }
 
     stopColumnsSequentially(finalNumber) {
         this.stopSequence.forEach((colIndex, seqIndex) => {
-            setTimeout(() => {
+            window.setTimeout(() => {
                 const column = this.digitColumns[colIndex];
                 const roller = column.querySelector('.digit-roller');
-                const digit = finalNumber[colIndex];
-                
-                // 停止滚动
                 column.classList.remove('rolling');
                 roller.classList.add('stopped');
-                
-                // 创建最终的数字序列，中间几行都显示最终数字
-                let html = '';
-                for (let i = 0; i < 15; i++) {
-                    // 中间3行（第6、7、8行）显示最终数字，其他显示随机数字
-                    const randomDigit = (i >= 6 && i <= 8) ? digit : this.getRandomDigitForPosition(colIndex);
-                    html += `<div class="digit">${randomDigit}</div>`;
-                }
-                roller.innerHTML = html;
-                
-                // 动画到最终位置（停在中间）
-                roller.style.transform = `translateY(-${7 * 200}px)`;
+                roller.innerHTML = this.buildDigitsMarkup(finalNumber[colIndex], colIndex);
+                roller.style.transform = `translateY(-${this.getFinalOffset()}px)`;
             }, seqIndex * 200);
         });
     }
 
     animate() {
-        if (!this.isRunning) return;
+        if (!this.isRunning) {
+            return;
+        }
 
         const now = Date.now();
         if (now - this.lastTime > this.speed) {
-            // 更新每个滚动中的列
             this.digitColumns.forEach((column, index) => {
-                if (column.classList.contains('rolling')) {
-                    const roller = column.querySelector('.digit-roller');
-                    const currentY = parseFloat(roller.style.transform.replace('translateY(-', '').replace('px)', '')) || 0;
-                    roller.style.transform = `translateY(-${(currentY + 200) % 2800}px)`;
-                    
-                    // 根据位数生成符合范围的随机数字
-                    const digits = roller.querySelectorAll('.digit');
-                    digits.forEach((digit, i) => {
-                        if (Math.random() > 0.5) {
-                            digit.textContent = this.getRandomDigitForPosition(index);
-                        }
-                    });
+                if (!column.classList.contains('rolling')) {
+                    return;
                 }
+
+                const roller = column.querySelector('.digit-roller');
+                const currentValue = Number.parseFloat(
+                    roller.style.transform.replace('translateY(-', '').replace('px)', '')
+                ) || 0;
+                const nextOffset = (currentValue + this.getDigitHeight()) % this.getRollerCycleHeight();
+                roller.style.transform = `translateY(-${nextOffset}px)`;
+
+                roller.querySelectorAll('.digit').forEach((digitNode) => {
+                    if (Math.random() > 0.5) {
+                        digitNode.textContent = this.getRandomDigitForPosition(index);
+                    }
+                });
             });
+
             this.lastTime = now;
         }
 
         this.animationId = requestAnimationFrame(() => this.animate());
     }
 
-    // 根据位数获取符合范围的随机数字
     getRandomDigitForPosition(position) {
-        // 编号范围：20260503001-202620260503202605030503200
-        // 第1-8位固定：20260503
         const fixedDigits = [2, 0, 2, 6, 0, 5, 0, 3];
-        
+
         if (position < 8) {
-            // 前8位完全固定
             return fixedDigits[position];
-        } else if (position === 8) {
-            // 第9位：0-2
-            return Math.floor(Math.random() * 3);
-        } else if (position === 9) {
-            // 第10位：0-9
-            return Math.floor(Math.random() * 10);20260503
-        } else {
-            // 第11位：0-9
-            return Math.floor(Math.random() * 10);
         }
+
+        if (position === 8) {
+            return Math.floor(Math.random() * 3);
+        }
+
+        return Math.floor(Math.random() * 10);
     }
 
-    updatePoolSize() {
-        // 编号范围固定为 20260503001-20260503200，不可修改
-        this.poolSizeInput.value = `20260503001-20260503200`;
-        this.poolSizeInput.disabled = true;
+    updatePoolInfo() {
+        this.poolSizeDisplay.textContent = `${this.poolStart} - ${this.poolEnd}`;
+        this.updateStatus(`剩余抽奖号码 ${this.getRemainingCount()} 个`);
+    }
+
+    getRemainingCount() {
+        return this.poolSize - this.usedNumbers.size;
+    }
+
+    updateStatus(message) {
+        this.statusText.textContent = message;
+    }
+
+    updateActionState() {
+        const remainingCount = this.getRemainingCount();
+        this.toggleButton.textContent = this.isRunning ? '停止抽奖' : '开始抽奖';
+        this.toggleButton.disabled = !this.isRunning && remainingCount === 0;
+        this.resetButton.disabled = this.isRunning || this.usedNumbers.size === 0;
     }
 
     showWinner(winnerNumber) {
-        const winnerNumberDiv = document.getElementById('winnerNumber');
-        winnerNumberDiv.textContent = winnerNumber;
-
-        // 显示弹窗
-        document.getElementById('resultModal').style.display = 'block';
+        document.getElementById('winnerNumber').textContent = winnerNumber;
+        this.resultModal.style.display = 'block';
+        this.resultModal.setAttribute('aria-hidden', 'false');
         this.isResultModalOpen = true;
+        this.updateStatus(`本次中奖号码：${winnerNumber}`);
+        this.updateActionState();
+    }
+
+    buildRecordEntry(winnerNumber) {
+        return {
+            id: `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
+            number: winnerNumber,
+            time: new Date().toLocaleString('zh-CN')
+        };
+    }
+
+    getStoredWinners() {
+        const winners = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return winners.map((record, index) => ({
+            id: record.id || `${record.number}-${record.time || 'legacy'}-${index}`,
+            number: String(record.number),
+            time: record.time || '历史记录'
+        }));
     }
 
     saveWinner(winnerNumber) {
-        // 从 localStorage 获取已有的中奖记录
-        let winners = JSON.parse(localStorage.getItem('lotteryWinners') || '[]');
-        
-        // 添加新的中奖记录（带时间戳）
-        winners.unshift({
-            number: winnerNumber,
-            time: new Date().toLocaleString('zh-CN')
-        });
-        
-        // 只保留最近20条记录
-        if (winners.length > 20) {
-            winners = winners.slice(0, 20);
-        }
-        
-        // 保存到 localStorage
-        localStorage.setItem('lotteryWinners', JSON.stringify(winners));
-        
-        // 更新页面显示
+        const winners = this.getStoredWinners();
+        winners.unshift(this.buildRecordEntry(winnerNumber));
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(winners.slice(0, 20)));
         this.loadWinners();
     }
 
     loadWinners() {
-        const winners = JSON.parse(localStorage.getItem('lotteryWinners') || '[]');
-        
+        const winners = this.getStoredWinners();
+        this.usedNumbers = new Set(winners.map((record) => record.number));
+
         if (winners.length === 0) {
             this.recordList.innerHTML = '<p class="no-record">暂无中奖记录</p>';
+            this.updatePoolInfo();
+            this.updateActionState();
             return;
         }
-        
-        // 清空列表
+
         this.recordList.innerHTML = '';
-        
-        // 显示中奖记录
-        winners.forEach(record => {
+
+        winners.forEach((record) => {
             const div = document.createElement('div');
             div.className = 'record-item';
             div.innerHTML = `
-                <button class="delete-record-btn" type="button" data-number="${record.number}" aria-label="删除中奖记录 ${record.number}">删除</button>
+                <button class="delete-record-btn" type="button" data-id="${record.id}" aria-label="删除中奖记录 ${record.number}">删除</button>
                 <div class="record-main">
                     <span class="number">${record.number}</span>
                     <span class="time">${record.time}</span>
@@ -265,37 +332,64 @@ class LotterySystem {
             `;
             this.recordList.appendChild(div);
         });
+
+        this.updatePoolInfo();
+        this.updateActionState();
     }
 
     handleRecordClick(e) {
         const deleteBtn = e.target.closest('.delete-record-btn');
-        if (!deleteBtn) return;
+        if (!deleteBtn) {
+            return;
+        }
 
-        const number = deleteBtn.dataset.number;
-        if (!number) return;
+        const recordId = deleteBtn.dataset.id;
+        if (!recordId) {
+            return;
+        }
 
-        const winners = JSON.parse(localStorage.getItem('lotteryWinners') || '[]');
-        const nextWinners = winners.filter(record => record.number !== number);
-
-        localStorage.setItem('lotteryWinners', JSON.stringify(nextWinners));
+        const winners = this.getStoredWinners();
+        const nextWinners = winners.filter((record) => record.id !== recordId);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextWinners));
         this.loadWinners();
+    }
+
+    resetRecords() {
+        if (this.isRunning) {
+            return;
+        }
+
+        localStorage.removeItem(STORAGE_KEY);
+        this.currentWinner = null;
+        this.loadWinners();
+    }
+
+    shuffle(items) {
+        const next = [...items];
+
+        for (let i = next.length - 1; i > 0; i -= 1) {
+            const randomIndex = Math.floor(Math.random() * (i + 1));
+            [next[i], next[randomIndex]] = [next[randomIndex], next[i]];
+        }
+
+        return next;
     }
 }
 
-// 确认中奖并关闭弹窗
 function confirmWinner() {
     if (lottery.currentWinner) {
-        // 保存中奖记录
-        lottery.saveWinner(String(lottery.currentWinner).padStart(11, '0'));
+        lottery.saveWinner(lottery.formatNumber(lottery.currentWinner));
     }
     closeModal();
 }
 
-// 关闭弹窗
 function closeModal() {
     document.getElementById('resultModal').style.display = 'none';
+    document.getElementById('resultModal').setAttribute('aria-hidden', 'true');
     lottery.isResultModalOpen = false;
+    lottery.currentWinner = null;
+    lottery.updatePoolInfo();
+    lottery.updateActionState();
 }
 
-// 初始化系统
 const lottery = new LotterySystem();

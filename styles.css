@@ -274,13 +274,66 @@ body {
     text-align: center;
     color: var(--ink-soft);
     font-size: 1.1em;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
     padding: 15px;
+    display: grid;
+    gap: 8px;
 }
 
 .highlight {
     color: var(--accent);
     font-weight: bold;
+}
+
+.status-text {
+    font-size: 0.96em;
+    color: var(--ink);
+}
+
+.action-panel {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.action-btn:focus-visible,
+.confirm-btn:focus-visible,
+.delete-record-btn:focus-visible {
+    outline: 3px solid rgba(199, 139, 109, 0.24);
+    outline-offset: 2px;
+}
+
+.action-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+}
+
+.action-btn.primary {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 12px 24px rgba(199, 139, 109, 0.22);
+}
+
+.action-btn.secondary {
+    color: var(--ink);
+    background: rgba(255, 252, 249, 0.9);
+    border: 1px solid rgba(183, 132, 103, 0.2);
 }
 
 /* 配置面板 */
@@ -290,7 +343,7 @@ body {
     border-radius: 14px;
     padding: 20px;
     margin-top: 20px;
-    display: none;
+    display: block;
     box-shadow: var(--shadow-soft);
 }
 
@@ -305,49 +358,21 @@ body {
     margin-bottom: 0;
 }
 
-.config-group label {
+.config-label {
     color: var(--ink);
     font-weight: 500;
     white-space: nowrap;
     min-width: 100px;
 }
 
-.config-group input {
+.config-value {
     flex: 1;
-    padding: 8px 12px;
-    border: 1px solid rgba(183, 132, 103, 0.18);
-    border-radius: 5px;
     font-size: 0.95em;
-    background: rgba(255, 255, 255, 0.78);
     color: var(--ink);
-}
-
-.config-group input[readonly] {
-    background-color: rgba(255, 255, 255, 0.68);
-    color: var(--text-muted);
-    cursor: not-allowed;
-}
-
-.config-group input:focus {
-    outline: none;
-    border-color: rgba(199, 139, 109, 0.56);
-    box-shadow: 0 0 0 3px rgba(199, 139, 109, 0.14);
-}
-
-.config-group button {
-    padding: 8px 20px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-.config-group button:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.03);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(183, 132, 103, 0.12);
 }
 
 /* 中奖记录 */
@@ -424,23 +449,25 @@ body {
     flex: 0 0 auto;
     border: none;
     background: transparent;
-    color: rgba(111, 89, 78, 0.72);
+    color: rgba(111, 89, 78, 0.82);
     font-size: 0.82em;
-    padding: 0;
+    padding: 6px 8px;
     cursor: pointer;
     line-height: 1;
-    transition: color 0.2s ease, opacity 0.2s ease;
+    transition: color 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
     opacity: 0.8;
+    border-radius: 999px;
 }
 
 .delete-record-btn:hover {
-    color: #fff;
+    color: var(--ink);
+    background-color: rgba(199, 139, 109, 0.12);
     opacity: 1;
 }
 
 .delete-record-btn:focus {
     outline: none;
-    color: #fff;
+    color: var(--ink);
     opacity: 1;
 }
 
@@ -518,6 +545,69 @@ body {
     to {
         transform: translateY(0) scale(1);
         opacity: 1;
+    }
+}
+
+@media (max-width: 720px) {
+    .container {
+        padding: 16px;
+    }
+
+    .lottery-wrapper {
+        padding: 28px 18px;
+        border-radius: 22px;
+    }
+
+    .title {
+        font-size: 1.8rem;
+        margin-bottom: 28px;
+    }
+
+    .lottery-display {
+        height: 180px;
+    }
+
+    .digit-column {
+        width: min(8vw, 34px);
+        height: 140px;
+    }
+
+    .digit {
+        height: 140px;
+        font-size: 2.2rem;
+    }
+
+    .highlight-line {
+        height: 48px;
+    }
+
+    .action-panel {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+
+    .config-group,
+    .record-main,
+    .record-item {
+        align-items: flex-start;
+    }
+
+    .config-group,
+    .record-main {
+        flex-direction: column;
+    }
+
+    .record-item {
+        gap: 10px;
+    }
+
+    .winner-number {
+        font-size: 1.5rem;
+        letter-spacing: 0.08em;
+        word-break: break-all;
     }
 }
 
