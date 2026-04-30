@@ -29,6 +29,7 @@ class LotterySystem {
         this.toggleButton = document.getElementById('toggleButton');
         this.resetButton = document.getElementById('resetButton');
         this.resultModal = document.getElementById('resultModal');
+        this.confirmButton = document.getElementById('confirmButton');
 
         this.init();
     }
@@ -44,6 +45,7 @@ class LotterySystem {
         this.recordList.addEventListener('click', (e) => this.handleRecordClick(e));
         this.toggleButton.addEventListener('click', () => this.toggleLottery());
         this.resetButton.addEventListener('click', () => this.resetRecords());
+        this.confirmButton.addEventListener('click', () => confirmWinner());
     }
 
     createDigitColumns() {
@@ -99,16 +101,18 @@ class LotterySystem {
             return;
         }
 
+        if (this.isResultModalOpen) {
+            e.preventDefault();
+            confirmWinner();
+            return;
+        }
+
         const isTyping = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName);
         if (isTyping && document.activeElement !== this.toggleButton) {
             return;
         }
 
         e.preventDefault();
-        if (this.isResultModalOpen) {
-            closeModal();
-            return;
-        }
         this.toggleLottery();
     }
 
@@ -278,6 +282,7 @@ class LotterySystem {
         this.resultModal.style.display = 'block';
         this.resultModal.setAttribute('aria-hidden', 'false');
         this.isResultModalOpen = true;
+        this.confirmButton.focus();
         this.updateStatus(`本次中奖号码：${winnerNumber}`);
         this.updateActionState();
     }
@@ -378,7 +383,12 @@ class LotterySystem {
 
 function confirmWinner() {
     if (lottery.currentWinner) {
-        lottery.saveWinner(lottery.formatNumber(lottery.currentWinner));
+        const winnerNumber = lottery.formatNumber(lottery.currentWinner);
+        const isAlreadySaved = lottery.getStoredWinners().some((record) => record.number === winnerNumber);
+
+        if (!isAlreadySaved) {
+            lottery.saveWinner(winnerNumber);
+        }
     }
     closeModal();
 }

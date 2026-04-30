@@ -496,16 +496,19 @@ body {
 
 .modal-content {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     overflow: hidden;
     background:
         radial-gradient(circle at top, rgba(255, 255, 255, 0.92), transparent 42%),
         linear-gradient(180deg, rgba(255, 254, 252, 0.99), rgba(252, 244, 238, 0.99));
     color: var(--ink);
-    margin: 10% auto;
-    padding: 38px 34px 32px;
+    margin: 6vh auto;
+    padding: 54px 52px 46px;
     border-radius: 26px;
-    width: 90%;
-    max-width: 520px;
+    width: min(92vw, 760px);
+    min-height: min(58vh, 560px);
     box-shadow:
         0 24px 80px rgba(101, 63, 46, 0.22),
         0 8px 24px rgba(101, 63, 46, 0.08);
@@ -614,8 +617,8 @@ body {
 .modal-content h2 {
     text-align: center;
     color: var(--ink);
-    margin: 8px 0 26px;
-    font-size: 2.15em;
+    margin: 10px 0 34px;
+    font-size: 2.65em;
     letter-spacing: 0.08em;
 }
 
@@ -624,13 +627,14 @@ body {
         radial-gradient(circle at top, rgba(255, 255, 255, 0.22), transparent 40%),
         linear-gradient(135deg, rgba(199, 139, 109, 0.98), rgba(216, 176, 123, 0.98));
     color: white;
-    padding: 32px 28px;
+    padding: 46px 36px;
     border-radius: 18px;
     text-align: center;
-    font-size: 2.35em;
+    font-size: 3.05em;
     font-weight: bold;
     letter-spacing: 10px;
-    margin-bottom: 28px;
+    margin-bottom: 38px;
+    width: 100%;
     font-family: "Courier New", Courier, monospace;
     box-shadow:
         0 16px 36px rgba(199, 139, 109, 0.24),
@@ -639,12 +643,12 @@ body {
 
 .confirm-btn {
     width: 100%;
-    padding: 14px;
+    padding: 18px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: white;
     border: none;
     border-radius: 12px;
-    font-size: 1.15em;
+    font-size: 1.28em;
     font-weight: bold;
     cursor: pointer;
     transition: transform 0.2s ease, filter 0.2s ease;
@@ -716,14 +720,15 @@ body {
     }
 
     .modal-content {
-        margin: 15% auto;
-        width: 90%;
-        padding: 25px;
+        margin: 6vh auto;
+        width: 94vw;
+        min-height: min(62vh, 520px);
+        padding: 40px 34px 34px;
     }
 
     .winner-number {
-        font-size: 1.6em;
-        padding: 20px;
+        font-size: 2.05em;
+        padding: 34px 24px;
         letter-spacing: 6px;
     }
 }
@@ -823,26 +828,27 @@ body {
     }
 
     .modal-content {
-        margin: 10% auto;
-        width: 95%;
-        padding: 20px;
+        margin: 5vh auto;
+        width: 96vw;
+        min-height: 60vh;
+        padding: 34px 18px 28px;
     }
 
     .modal-content h2 {
-        font-size: 1.5em;
-        margin-bottom: 20px;
+        font-size: 1.85em;
+        margin-bottom: 28px;
     }
 
     .winner-number {
-        font-size: 1.3em;
-        padding: 18px;
+        font-size: 1.65em;
+        padding: 30px 16px;
         letter-spacing: 4px;
-        margin-bottom: 20px;
+        margin-bottom: 30px;
     }
 
     .confirm-btn {
-        padding: 10px;
-        font-size: 1em;
+        padding: 14px;
+        font-size: 1.1em;
     }
 
     .config-group {
